@@ -46,6 +46,25 @@ prepare() {
   WORK="$ROOT/$name-work"
 }
 
+# Builds a work clone at the base commit and a patch of two commits, one per mutation.
+prepare_two() {
+  local name="$1" first="$2" second="$3"
+  local seed="$ROOT/$name-seed"
+  new_seed "$name-seed"
+  local base
+  base=$(git -C "$seed" rev-parse HEAD)
+  git clone -q "$seed" "$ROOT/$name-work"
+  "$first" "$seed"
+  git -C "$seed" add -A
+  git -C "$seed" "${ID[@]}" commit -q -m 'style: format' >/dev/null 2>&1 || true
+  "$second" "$seed"
+  git -C "$seed" add -A
+  git -C "$seed" "${ID[@]}" commit -q -m 'chore: build' >/dev/null 2>&1 || true
+  PATCH="$ROOT/$name.mbox"
+  git -C "$seed" format-patch --stdout "$base..HEAD" > "$PATCH"
+  WORK="$ROOT/$name-work"
+}
+
 expect() {
   local name="$1" want_rc="$2" want_change="$3"
   local before after rc out
@@ -108,6 +127,12 @@ else
   echo "$out"
   failures=$((failures + 1))
 fi
+
+prepare_two two-normal mutate_src mutate_new_src
+expect "two commits apply" 0 true
+
+prepare_two two-github mutate_src mutate_github
+expect "two commits refuse .github in the second commit" 1 false
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures case(s) failed"
