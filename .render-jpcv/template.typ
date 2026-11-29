@@ -17,7 +17,16 @@
 // コンフィグの読み込み（デフォルト値付き）
 #let conf = resume.at("config", default: (:))
 // 既定値はやや小さめにして、1ページに収めやすくする
-#let font-size = if "font_size" in conf { eval(conf.font_size) } else { 10pt }
+#let parse-length(text) = {
+  let s = str(text).trim()
+  if s.ends-with("pt") { float(s.slice(0, -2).trim()) * 1pt }
+  else if s.ends-with("mm") { float(s.slice(0, -2).trim()) * 1mm }
+  else if s.ends-with("cm") { float(s.slice(0, -2).trim()) * 1cm }
+  else if s.ends-with("in") { float(s.slice(0, -2).trim()) * 1in }
+  else if s.ends-with("em") { float(s.slice(0, -2).trim()) * 1em }
+  else { panic("unsupported length: " + s) }
+}
+#let font-size = if "font_size" in conf { parse-length(conf.font_size) } else { 10pt }
 
 // 年の表示スタイル（YAMLは西暦で入力し、表示だけ切り替える）
 // 例: config.year_style: seireki | wareki
@@ -36,8 +45,8 @@
   if year == none or year == "" {
     ""
   } else {
-    let y = eval(str(year))
-    let m = if month == none or month == "" { 1 } else { eval(str(month)) }
+    let y = int(str(year).trim())
+    let m = if month == none or month == "" { 1 } else { int(str(month).trim()) }
     if year-style == "seireki" {
       str(y)
     } else {
