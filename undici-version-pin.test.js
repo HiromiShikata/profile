@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const MINIMUM_PATCHED_UNDICI_VERSION = "7.30.1";
+const MINIMUM_PATCHED_UNDICI_VERSION = "7.30.2";
 
 const isSemverGreaterThanOrEqual = (actualVersion, minimumVersion) => {
   const actualParts = actualVersion.split(".").map(Number);
