@@ -72,12 +72,10 @@ jobs:
           git -C "$RUNNER_TEMP/push-clone" rev-parse HEAD > "$RUNNER_TEMP/clone-head"
       - name: Fetch guard script from the default branch
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          git -c http.extraheader="$AUTH" clone -q --depth 1 --branch "$DEFAULT_BRANCH" "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/guard-clone"
+          git clone -q --depth 1 --branch "$DEFAULT_BRANCH" "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/guard-clone"
       - name: Apply formatting patch
         run: bash "$RUNNER_TEMP/guard-clone/.github/scripts/apply-format-patch.sh" "$RUNNER_TEMP/patches/format.mbox" "$RUNNER_TEMP/push-clone"
       - name: Push formatting changes
