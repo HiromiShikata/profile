@@ -43,6 +43,8 @@ jobs:
           result=$(find . \
             -type f \
             ! -path './.github/workflows/commit-lint.yml' \
+            ! -path './.github/workflows/umino-project.yml' \
+            ! -path './scripts/check-dont-merge-marker.sh' \
             ! -name '*.snap' \
             -exec grep -Hn 'DONTMERGE' {} \;)
           if [[ ! -z "$result" ]]; then
@@ -53,7 +55,7 @@ jobs:
         id: check-linked-issues
         if: false
         with:
-          exclude-branches: "release/**, dependabot/**, project-common/**"
+          exclude-branches: 'release/**, dependabot/**, project-common/**'
           loose-matching: true
       - name: Check for bare issue-number shorthand
         if: github.head_ref != 'fleet-live' && github.head_ref != 'fleet-live-to-main'
