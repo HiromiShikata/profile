@@ -3,30 +3,17 @@ set -euo pipefail
 
 PATCH="$1"
 WORK="$2"
-shift 2
-ALLOWED=("$@")
 
 refuse() {
   echo "Refusing to push: $1" >&2
   exit 1
 }
 
-is_allowed() {
-  local path="$1"
-  local allowed
-  for allowed in ${ALLOWED[@]+"${ALLOWED[@]}"}; do
-    if [ "$path" = "$allowed" ]; then
-      return 0
-    fi
-  done
-  return 1
-}
-
 check_paths() {
   local path
   while IFS= read -r path; do
-    if [[ "$path" == *.github* ]] && ! is_allowed "$path"; then
-      refuse "$path is under .github/ and is not allowed"
+    if [[ "$path" == *.github* ]]; then
+      refuse "$path is under .github/"
     fi
   done
 }

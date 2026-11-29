@@ -15,21 +15,19 @@ new_seed() {
   mkdir -p "$dir/src" "$dir/.github/workflows"
   printf 'const a = 1\n' > "$dir/src/a.ts"
   printf 'name: test\n' > "$dir/.github/workflows/test.yml"
-  printf 'name: initialize\n' > "$dir/.github/workflows/initialize.yml"
   git -C "$dir" add -A
   git -C "$dir" "${ID[@]}" commit -q -m init
 }
 
 mutate_none() { :; }
-mutate_new_src() { printf 'export const b = 2\n' > "$1/src/b.ts"; }
-mutate_rename_out_of_github() { git -C "$1" mv .github/workflows/test.yml src/moved.yml; }
-mutate_rename_src() { git -C "$1" mv src/a.ts src/renamed.ts; }
 mutate_src() { printf 'const a = 1;\n' > "$1/src/a.ts"; }
+mutate_new_src() { printf 'export const b = 2\n' > "$1/src/b.ts"; }
+mutate_rename_src() { git -C "$1" mv src/a.ts src/renamed.ts; }
 mutate_github() { printf 'name: changed\n' > "$1/.github/workflows/test.yml"; }
 mutate_new_github() { printf 'on: push\n' > "$1/.github/workflows/evil.yml"; }
 mutate_rename_into_github() { git -C "$1" mv src/a.ts .github/a.ts; }
+mutate_rename_out_of_github() { git -C "$1" mv .github/workflows/test.yml src/moved.yml; }
 mutate_mixed() { mutate_src "$1"; mutate_github "$1"; }
-mutate_delete_initialize() { rm "$1/.github/workflows/initialize.yml"; }
 
 # Builds the work clone at the base commit and a patch of the mutation,
 # then sets PATCH and WORK for the caller.
@@ -50,11 +48,10 @@ prepare() {
 
 expect() {
   local name="$1" want_rc="$2" want_change="$3"
-  shift 3
   local before after rc out
   before=$(git -C "$WORK" rev-parse HEAD)
   set +e
-  out=$(bash "$SCRIPT" "$PATCH" "$WORK" "$@" 2>&1)
+  out=$(bash "$SCRIPT" "$PATCH" "$WORK" 2>&1)
   rc=$?
   set -e
   after=$(git -C "$WORK" rev-parse HEAD)
@@ -111,12 +108,6 @@ else
   echo "$out"
   failures=$((failures + 1))
 fi
-
-prepare initialize-delete mutate_delete_initialize
-expect "allowed initialize.yml deletion applies" 0 true .github/workflows/initialize.yml
-
-prepare initialize-other mutate_github
-expect "initialize allowlist refuses other .github edit" 1 false .github/workflows/initialize.yml
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures case(s) failed"
