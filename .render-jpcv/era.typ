@@ -38,8 +38,8 @@
   if year == none or year == "" {
     ""
   } else {
-    let y = eval(str(year))
-    let m = eval(str(_at_or_default(month, 1)))
+    let y = int(str(year).trim())
+    let m = int(str(_at_or_default(month, 1)).trim())
     let ym = (year: y, month: m)
 
     // eras は新しい順に並べる
