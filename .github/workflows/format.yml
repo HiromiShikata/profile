@@ -9,6 +9,7 @@ concurrency:
 jobs:
   format:
     runs-on: ubuntu-latest
+    timeout-minutes: 7
     if: github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' && !startsWith(github.head_ref, 'dependabot/') && !startsWith(github.head_ref, 'renovate/')
     permissions:
       contents: read
@@ -40,6 +41,7 @@ jobs:
   push:
     needs: format
     runs-on: ubuntu-latest
+    timeout-minutes: 7
     permissions:
       contents: write
     steps:
