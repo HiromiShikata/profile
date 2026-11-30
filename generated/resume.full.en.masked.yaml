@@ -2,7 +2,7 @@ meta:
   theme: paper
 skills:
   - name: Backend Development
-    level: 19+ years
+    level: 18+ years
     keywords:
       - TypeScript
       - Go
@@ -18,7 +18,7 @@ skills:
       - Docker
       - docker-compose
   - name: Database
-    level: 19+ years
+    level: 18+ years
     keywords:
       - MySQL
       - Postgres
@@ -2063,7 +2063,6 @@ references:
     reference: null
 basics:
   name: "**********"
-  label: Full-stack Engineer & Engineering Manager with 19 years of experience
   picture: https://github.com/HiromiShikata.png
   email: "**********"
   phone: "**********"
@@ -2089,6 +2088,7 @@ basics:
     - network: Twitter
       username: hiromishikata
       url: https://twitter.com/hiromishikata
+  label: Full-stack Engineer & Engineering Manager with 18+ years of experience
 languages:
   - language: Japanese
     fluency: Native

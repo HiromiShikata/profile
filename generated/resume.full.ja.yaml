@@ -2,7 +2,7 @@ meta:
   theme: paper
 skills:
   - name: Backend Development
-    level: 19+ years
+    level: 18+ years
     keywords:
       - TypeScript
       - Go
@@ -18,7 +18,7 @@ skills:
       - Docker
       - docker-compose
   - name: Database
-    level: 19+ years
+    level: 18+ years
     keywords:
       - MySQL
       - Postgres
@@ -1432,7 +1432,6 @@ references:
     reference: null
 basics:
   name: 志方 裕美 (シカタ ヒロミ)
-  label: 19年目フルスタックエンジニア(兼エンジニアリングマネージャー)
   picture: https://github.com/HiromiShikata.png
   email: shikata@uminoseisaku.com
   phone: +81-50-5354-8192
@@ -1458,6 +1457,7 @@ basics:
     - network: Twitter
       username: hiromishikata
       url: https://twitter.com/hiromishikata
+  label: 経験18年以上のフルスタックエンジニア(兼エンジニアリングマネージャー)
 languages:
   - language: 日本語
     fluency: ネイティブ
