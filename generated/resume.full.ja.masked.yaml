@@ -1439,8 +1439,7 @@ basics:
   website: https://**********/profile/
   url: https://**********/profile/
   summary: >-
-    Im a full-stack engineer. Ive worked mostly at startups over than 46
-    projects.
+    フルスタックエンジニアです。エンジニアとして21年目で、主にスタートアップで56以上のプロジェクトに携わってきました。2012年に個人事業主として創業し、個人事業主の時代も含めて創業から15年、今16年目です。2018年に海野制作株式会社を設立し、今は第10期です。
   location:
     city: Minato-ku
     countryCode: JP
@@ -1458,7 +1457,7 @@ basics:
     - network: Twitter
       username: hiromishikata
       url: https://twitter.com/hiromishikata
-  label: 経験18年以上のフルスタックエンジニア(兼エンジニアリングマネージャー)
+  label: エンジニア21年目のフルスタックエンジニア(兼エンジニアリングマネージャー)
 languages:
   - language: 日本語
     fluency: ネイティブ

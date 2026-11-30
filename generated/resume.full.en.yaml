@@ -2076,8 +2076,11 @@ basics:
   website: https://hiromishikata.github.io/profile/
   url: https://hiromishikata.github.io/profile/
   summary: >-
-    I'm a full-stack engineer with extensive experience in startups, having
-    contributed to over 46 projects.
+    I'm a full-stack engineer in my 21st year as an engineer, having contributed
+    to over 56 projects, mostly at startups. I founded my business as a sole
+    proprietor in 2012; including the sole-proprietorship years, it has been 15
+    years since founding, and this is the 16th year. In 2018 I incorporated
+    Umino Seisaku Inc., which is now in its 10th fiscal year.
   location:
     city: Minato-ku
     countryCode: JP
@@ -2095,7 +2098,7 @@ basics:
     - network: Twitter
       username: hiromishikata
       url: https://twitter.com/hiromishikata
-  label: Full-stack Engineer & Engineering Manager with 18+ years of experience
+  label: Full-stack Engineer & Engineering Manager, in my 21st year as an engineer
 languages:
   - language: Japanese
     fluency: Native
