@@ -16,12 +16,14 @@ work:
     summary: TypeScript, React, Prisma, PostgreSQL, AWS, Playwright, Vitest, GitHub Actions
     highlights:
       - In January to March 2026, after moving to AI-agent-centered development, merged about 1,250 pull requests while working two to three days a week. That is about 14 per calendar day, or about 32 per working day at three days a week.
+      - During the engagement, the annual recurring revenue of the SaaS business including the product grew about 3.9 times in the roughly seven months from April to November 2026.
   - company: Medical Expert Matching Service Company
     position: Full-remote Full-stack and Infrastructure Engineer, 3 days a week
     startDate: '2026-04-19'
     endDate: '2026-11-30'
     summary: Python, Django, React, TypeScript, PostgreSQL, AWS, Terraform, Docker, Playwright, GitHub Actions
     highlights:
+      - In the six months from May to October 2026 after joining, the company's revenue grew to about 1.6 times that of the same period a year earlier.
       - Working three days a week, merged about 660 pull requests in about seven months after joining in April 2026, about 91 working days. That is about 7 per working day.
       - Cut document PDF generation from over 20 seconds to 2 to 3 seconds per document, about one tenth, and resolved concurrent generation that took over 60 seconds and exceeded the 30-second timeout, by moving font processing to container image build time.
       - Made passing all 26 backend test targets mandatory in the pre-deployment quality gate, reducing the risk of defects reaching production.
