@@ -127,7 +127,7 @@ work:
   - company: Logistics SaaS Startup, Series C
     position: Full-remote Infrastructure, Backend and Frontend Engineer
     startDate: '2025-04-22'
-    endDate: Present
+    endDate: '2026-11-30'
     summary: >-
       TypeScript, React, Prisma, PostgreSQL, AWS, Playwright, Vitest, GitHub
       Actions
@@ -140,7 +140,7 @@ work:
   - company: Medical Expert Matching Service Company
     position: Full-remote Full-stack and Infrastructure Engineer, 3 days a week
     startDate: '2026-04-19'
-    endDate: Present
+    endDate: '2026-11-30'
     summary: >-
       Python, Django, React, TypeScript, PostgreSQL, AWS, Terraform, Docker,
       Playwright, GitHub Actions
