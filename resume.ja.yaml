@@ -12,7 +12,7 @@ work:
   - company: 医療分野の専門家マッチングサービス企業
     position: フルリモート 週3日稼働 フルスタック・インフラエンジニア
     startDate: "2026-04-19"
-    endDate: 現在
+    endDate: "2026-11-30"
     summary: Python, Django, React, TypeScript, PostgreSQL, AWS, Terraform, Docker, Playwright, GitHub Actions
     highlights:
       - 週3日の稼働で、2026年4月の参画から約7か月、稼働日にして約91日で約660件のプルリクエストをマージしました。1稼働日あたり約7件です。
@@ -72,7 +72,7 @@ work:
   - company: ロジスティクスSaaSスタートアップ シリーズC
     position: フルリモート インフラ,バックエンド,フロントエンドエンジニア
     startDate: "2025-04-22"
-    endDate: 現在
+    endDate: "2026-11-30"
     summary: TypeScript, hono, React, Vite, AWS, amplify, GritQL, biome, Devin, copilot, Claude Code, Claude Code Review, Trunk-based development, GitHub Actions, Backlog, GitHub Projects, GitHub Issues, Slack,
     highlights:
       - ナレッジ共有・人材育成・評価に使用するSaaSプロダクトの開発でした。週2〜3日程度の稼働でした。
