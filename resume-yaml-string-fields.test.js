@@ -11,6 +11,10 @@ const TEXT_FIELDS = new Set([
   "position",
   "summary",
   "highlights",
+  "language",
+  "fluency",
+  "city",
+  "region",
 ]);
 
 const findNonStringTextPaths = (node, nodePath, insideTextField) => {
