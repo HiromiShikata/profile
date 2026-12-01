@@ -495,12 +495,14 @@ work:
       TypeScript, Node.js, GitHub Actions, GitHub GraphQL API, Clean
       Architecture, DDD, Jest
     highlights:
-      - npm-cli-gh-issue-preparatorの機能拡張・バグ修正: >-
-          CLIパラメータのYAML設定ファイル化、issue作成者によるフィルタリング機能追加、GitHub
-          Rulesets対応のCI必須チェック検出、PRコンフリクト検出の安全側判定、ワークフローブロッカー複数ストーリー対応、プロジェクトステータス自動作成、カスタム数値フィールド準備機能の追加
-      - npm-cli-github-issue-tower-defence-managementの改善: >-
-          設定ファイルからのbot認証情報パススルー修正、子issue自動作成時の親issueリンク付与、GraphQL
-          APIレートリミット回避のためのページネーション間スリープ追加
+      - >-
+        npm-cli-gh-issue-preparatorの機能拡張・バグ修正:
+        CLIパラメータのYAML設定ファイル化、issue作成者によるフィルタリング機能追加、GitHub
+        Rulesets対応のCI必須チェック検出、PRコンフリクト検出の安全側判定、ワークフローブロッカー複数ストーリー対応、プロジェクトステータス自動作成、カスタム数値フィールド準備機能の追加
+      - >-
+        npm-cli-github-issue-tower-defence-managementの改善:
+        設定ファイルからのbot認証情報パススルー修正、子issue自動作成時の親issueリンク付与、GraphQL
+        APIレートリミット回避のためのページネーション間スリープ追加
   - company: SaaSスタートアップのAIプロダクトR&D
     position: リモート稼働フルスタックエンジニア兼エンジニアリングマネージャー
     startDate: '2024-04-01'

@@ -116,11 +116,13 @@ work:
         AI agents. Shared my own development setup and know-how, such as task
         management with GitHub Issues and running many AI agents in parallel, in
         meetings.
-      - Broke down the roughly one hour of human time spent on each issue into functional checks, regression checks and communication to find what could be shortened, and presented the next steps: >-
-          automating implementation plans and test scenarios, trunk-based
-          development, feature flags, and building out unit and E2E tests, to
-          widen what AI agents can take on and raise development speed with a
-          small team.
+      - >-
+        Broke down the roughly one hour of human time spent on each issue into
+        functional checks, regression checks and communication to find what
+        could be shortened, and presented the next steps: automating
+        implementation plans and test scenarios, trunk-based development,
+        feature flags, and building out unit and E2E tests, to widen what AI
+        agents can take on and raise development speed with a small team.
       - >-
         In September 2026, was consulted on the two engineers' capabilities and
         the future team structure, and advised that AI product development,
@@ -221,14 +223,15 @@ work:
         structure, discussed role sharing within each iteration and how to build
         the schedule, and worked toward a structure in which development
         proceeds without the lead being involved in every detail.
-      - Documented, as development rules, how to write CI workflows, a topic that had come up repeatedly in pull request reviews: >-
-          the workaround for workflow-level paths filters that keep required
-          checks from reporting and block merging, per-service naming
-          conventions, and deploying every pull request to a review environment
-          with a health check, so that the same findings do not recur each time
-          a service is added. Added a preview-environment smoke test, a
-          post-deploy health check and automatic rollback to the authentication
-          service.
+      - >-
+        Documented, as development rules, how to write CI workflows, a topic
+        that had come up repeatedly in pull request reviews: the workaround for
+        workflow-level paths filters that keep required checks from reporting
+        and block merging, per-service naming conventions, and deploying every
+        pull request to a review environment with a health check, so that the
+        same findings do not recur each time a service is added. Added a
+        preview-environment smoke test, a post-deploy health check and automatic
+        rollback to the authentication service.
       - >-
         Introduced gitleaks secret scanning to 10 repositories in the
         organization and, to 4 repositories, an npm setting that refuses package
@@ -260,10 +263,11 @@ work:
         GraphQL API and pass them to the aw command via a --branch option,
         enabling correct branch checkout on re-trigger instead of always
         creating a new branch.
-      - Fixed a crash in notifyFinishedIssuePreparation when a GitHub project item is a PR URL: >-
-          added getOpenPullRequest(prUrl) to IssueRepository interface and
-          updated collectRejections() to detect PR URLs and call
-          getOpenPullRequest instead of the issue-only findRelatedOpenPRs.
+      - >-
+        Fixed a crash in notifyFinishedIssuePreparation when a GitHub project
+        item is a PR URL: added getOpenPullRequest(prUrl) to IssueRepository
+        interface and updated collectRejections() to detect PR URLs and call
+        getOpenPullRequest instead of the issue-only findRelatedOpenPRs.
       - >-
         Improved automatic issue status routing so issues with NextActionDate or
         NextActionHour are moved to Awaiting Workspace instead of Awaiting
@@ -329,10 +333,11 @@ work:
         Simplified APK download link output in CI PR descriptions from a
         multi-line header+individual-links format to a single list item format,
         improving PR description readability.
-      - Implemented a new Android UI feature in Java: >-
-          added a modal dialog displayed when the + button in the terminal
-          session panel is pressed, allowing users to input a URL and short
-          name, implemented as a new TextInputDialogUtils.java class (52 lines).
+      - >-
+        Implemented a new Android UI feature in Java: added a modal dialog
+        displayed when the + button in the terminal session panel is pressed,
+        allowing users to input a URL and short name, implemented as a new
+        TextInputDialogUtils.java class (52 lines).
       - >-
         Resolved Android 15 (API 35) dataSync foreground service 6-hour/day
         execution limit enforcement by migrating TermuxService and
@@ -507,37 +512,42 @@ work:
         verification. Investigated and identified a CloudFormation race
         condition during initial ARM64 deployment and resolved it in a follow-up
         PR.
-      - Built Web Push notification infrastructure from scratch using AWS CDK Custom Resource: >-
-          generated an ECDSA P-256 key pair automatically, stored the private
-          key in AWS Secrets Manager, and injected the public key into both
-          Lambda environment variables and the frontend build, making
-          VAPID-based Web Push notifications functional across all environments
-          (master, staging, review).
+      - >-
+        Built Web Push notification infrastructure from scratch using AWS CDK
+        Custom Resource: generated an ECDSA P-256 key pair automatically, stored
+        the private key in AWS Secrets Manager, and injected the public key into
+        both Lambda environment variables and the frontend build, making
+        VAPID-based Web Push notifications functional across all environments
+        (master, staging, review).
       - >-
         Implemented multi-tenant PWA Web App Manifest dynamic routing by adding
         an inline IIFE script in index.html that reads the ?tenant= URL
         parameter at page load and sets the manifest link href to the correct
         tenant-specific manifest, enabling multiple tenants to install the PWA
         independently.
-      - Improved passkey (WebAuthn/FIDO2) UX: >-
-          removed the ?? {} fallback from useGetFeatureFlags placeholderData so
-          isLoading stays true during initial page load, preventing the passkey
-          modal from rendering before feature flags are ready; and added
-          automatic platform-based device name detection (e.g., "Chrome on Mac",
-          "iOS Safari") so users can distinguish multiple registered passkeys.
-      - Resolved systematic E2E test reliability issues by identifying and fixing three root causes of flaky login tests: >-
-          added Cognito throttling retry logic, implemented DB/Cognito
-          user-state re-sync to fix desync failures, and eliminated a stuck CI
-          queue causing cascading failures. Also replaced Date.now()
-          timestamp-based tenant/user IDs with deterministic fixed IDs across 11
-          test suites to eliminate ID collision failures.
-      - Improved CI/CD pipeline reliability and reduced costs: >-
-          switched stale-CI-run cancellation to the force-cancel API for runs
-          stuck in-progress, extended queue-management logic to also consider
-          pending runs, deleted an unused placeholder workflow that was
-          executing 35 times/day on ubuntu-latest runners (saving approximately
-          $8/month), and disabled unnecessary point-in-time recovery on a
-          DynamoDB table to reduce AWS infrastructure costs.
+      - >-
+        Improved passkey (WebAuthn/FIDO2) UX: removed the ?? {} fallback from
+        useGetFeatureFlags placeholderData so isLoading stays true during
+        initial page load, preventing the passkey modal from rendering before
+        feature flags are ready; and added automatic platform-based device name
+        detection (e.g., "Chrome on Mac", "iOS Safari") so users can distinguish
+        multiple registered passkeys.
+      - >-
+        Resolved systematic E2E test reliability issues by identifying and
+        fixing three root causes of flaky login tests: added Cognito throttling
+        retry logic, implemented DB/Cognito user-state re-sync to fix desync
+        failures, and eliminated a stuck CI queue causing cascading failures.
+        Also replaced Date.now() timestamp-based tenant/user IDs with
+        deterministic fixed IDs across 11 test suites to eliminate ID collision
+        failures.
+      - >-
+        Improved CI/CD pipeline reliability and reduced costs: switched
+        stale-CI-run cancellation to the force-cancel API for runs stuck
+        in-progress, extended queue-management logic to also consider pending
+        runs, deleted an unused placeholder workflow that was executing 35
+        times/day on ubuntu-latest runners (saving approximately $8/month), and
+        disabled unnecessary point-in-time recovery on a DynamoDB table to
+        reduce AWS infrastructure costs.
       - >-
         Generated AsyncAPI 2.6.0 WebSocket specification automatically from AWS
         API Gateway configuration, improving API documentation coverage without
@@ -593,11 +603,12 @@ work:
         shipping REST endpoints, TanStack Query hooks, Presentational UI
         components, Storybook stories, and E2E skeletons layer by layer to
         enable parallel development.
-      - Wired the CourseMessage feature into production incrementally: >-
-          REST routes, TanStack Query hooks, comment-tab UI on the course
-          consumption screen and admin activity modal, and an E2E scenario gated
-          on the ENABLE_COURSE_MESSAGE feature flag, migrating the
-          implementation off the legacy ItemComment endpoint.
+      - >-
+        Wired the CourseMessage feature into production incrementally: REST
+        routes, TanStack Query hooks, comment-tab UI on the course consumption
+        screen and admin activity modal, and an E2E scenario gated on the
+        ENABLE_COURSE_MESSAGE feature flag, migrating the implementation off the
+        legacy ItemComment endpoint.
       - >-
         Extended global search to include training courses and assessments.
         Redefined the searchable_contents PostgreSQL view with DISTINCT ON to
@@ -617,12 +628,13 @@ work:
         production by changing the ENABLE_753_SHOW_TRANSLATION_STATUS default to
         true and removing the WIP toggle steps in E2E, so the completed feature
         is tested under the same conditions as production.
-      - Restored compatibility around the Remotion video rendering pipeline migration: >-
-          fixed useItemVideoRenderingStatus to poll the new
-          REMOTION_HLS_MANIFEST path, added a Japanese MP4 fallback for legacy
-          items without HLS, and introduced a 60-second VTT upload grace period
-          (VTT_UPLOAD_GRACE_PERIOD_MS) to bridge the S3-to-Lambda timing gap,
-          eliminating the "converting..." display freeze.
+      - >-
+        Restored compatibility around the Remotion video rendering pipeline
+        migration: fixed useItemVideoRenderingStatus to poll the new
+        REMOTION_HLS_MANIFEST path, added a Japanese MP4 fallback for legacy
+        items without HLS, and introduced a 60-second VTT upload grace period
+        (VTT_UPLOAD_GRACE_PERIOD_MS) to bridge the S3-to-Lambda timing gap,
+        eliminating the "converting..." display freeze.
       - >-
         Added an E2E regression guard for the subtitle translation pipeline by
         creating a scenario that uploads ja.vtt with languages.json absent and
@@ -644,41 +656,46 @@ work:
         (E_LEARNING-868) by making Prisma's take parameter optional and adding a
         getAllUsers use case, so admin screens viewing users across all offices
         no longer truncate beyond 100 records.
-      - Hardened IAM role quota management for Amplify review environments: >-
-          tightened the cleanup cron from hourly to every 15 minutes, added a
-          PR-close pull_request_target trigger to bypass GitHub Actions
-          scheduled-cron drift (observed at 30-93 minutes), and prevented
-          cancel-in-progress from overwriting in-flight cleanup runs, reducing
-          deployment failures caused by the 1000/1000 IAM role quota exhausting.
+      - >-
+        Hardened IAM role quota management for Amplify review environments:
+        tightened the cleanup cron from hourly to every 15 minutes, added a
+        PR-close pull_request_target trigger to bypass GitHub Actions
+        scheduled-cron drift (observed at 30-93 minutes), and prevented
+        cancel-in-progress from overwriting in-flight cleanup runs, reducing
+        deployment failures caused by the 1000/1000 IAM role quota exhausting.
       - >-
         Fixed the migration runner overwriting manually-set DB feature flag
         values on sync by reworking the sync logic to preserve current DB values
         and apply only the diff from the flag definition catalog.
-      - Raised operational stability for concurrent multi-agent development: >-
-          rewrote the worktree-isolation logic in pre-commit-for-ai.sh to fix a
-          bug where core.hooksPath invocations leaked the main repo's diff into
-          the worktree's index (using absolute GIT_DIR / GIT_WORK_TREE pinning),
-          scoped pre-commit checks to changed files to prevent shared PostgreSQL
-          exhaustion, and added a regression test for worktree auto-stage
-          behavior.
+      - >-
+        Raised operational stability for concurrent multi-agent development:
+        rewrote the worktree-isolation logic in pre-commit-for-ai.sh to fix a
+        bug where core.hooksPath invocations leaked the main repo's diff into
+        the worktree's index (using absolute GIT_DIR / GIT_WORK_TREE pinning),
+        scoped pre-commit checks to changed files to prevent shared PostgreSQL
+        exhaustion, and added a regression test for worktree auto-stage
+        behavior.
       - >-
         Baked Google Chrome and the Playwright bundled FFMPEG into the
         self-hosted CodeBuild runner Docker image, eliminating the runtime
         download hang that caused 35-minute job timeouts and made entire E2E
         batches skip.
-      - Overhauled deterministic-wait helpers for global search and other long-disabled E2E suites: >-
-          added an API-only readiness gate (3 consecutive successes) and a
-          stale-empty-cache re-query mechanism, then re-enabled Assessment
-          result user tag filter, own-tenant-passkey-password-change,
-          own-tenant-hls-subtitle-tab-without-captions, subtitle-cache,
-          nps-tenant, and MosaicTrackingWorker E2E tests after fixing their
-          individual root causes.
-      - Cleaned up residual UI state and display inconsistencies in the manual list: >-
-          fixed checkboxes staying selected after content move/delete, the
-          delete-modal color mismatch (E_LEARNING-824), the list not refreshing
-          after partial-failure bulk delete, and the course detail side panel
-          showing a dash for the course owner. Also added sessionStorage
-          persistence for list-screen page size (E_LEARNING-856).
+      - >-
+        Overhauled deterministic-wait helpers for global search and other
+        long-disabled E2E suites: added an API-only readiness gate (3
+        consecutive successes) and a stale-empty-cache re-query mechanism, then
+        re-enabled Assessment result user tag filter,
+        own-tenant-passkey-password-change,
+        own-tenant-hls-subtitle-tab-without-captions, subtitle-cache,
+        nps-tenant, and MosaicTrackingWorker E2E tests after fixing their
+        individual root causes.
+      - >-
+        Cleaned up residual UI state and display inconsistencies in the manual
+        list: fixed checkboxes staying selected after content move/delete, the
+        delete-modal color mismatch (E_LEARNING-824), the list not refreshing
+        after partial-failure bulk delete, and the course detail side panel
+        showing a dash for the course owner. Also added sessionStorage
+        persistence for list-screen page size (E_LEARNING-856).
       - >-
         Updated the billing-export table name referenced by the GCP daily cost
         report, keeping the internal cost monitoring chain unbroken.
