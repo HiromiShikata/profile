@@ -1,5 +1,15 @@
 ---
 work:
+  - company: Startup in the AI Agent Business for the Entertainment Industry
+    position: Full-remote Technical Advisor (Consulting on Building an AI-driven Development Team)
+    startDate: '2026-08-25'
+    endDate: '2026-11-30'
+    summary: Claude Code, Codex, MCP, GitHub Issues, Trunk based development, Feature Flags, Unit Testing, E2E Testing, Google Cloud, AWS
+    highlights:
+      - In August 2026, the client asked for help because its development team of two engineers with front-end backgrounds was not making full use of AI agents. Shared my own development setup and know-how, such as task management with GitHub Issues and running many AI agents in parallel, in meetings.
+      - Broke down the roughly one hour of human time spent on each issue into functional checks, regression checks and communication to find what could be shortened, and presented the next steps: automating implementation plans and test scenarios, trunk-based development, feature flags, and building out unit and E2E tests, to widen what AI agents can take on and raise development speed with a small team.
+      - In September 2026, was consulted on the two engineers' capabilities and the future team structure, and advised that AI product development, where there is no established answer, suits people who drive many trial-and-error cycles on their own, and that management cost rises when they do not.
+      - In October 2026, was asked for my view on whether to keep the AI agent service's infrastructure on Google Cloud or rebuild it on AWS, and discussed the trade-off between key management that keeps even the operator's staff from decrypting the confidential conversations of client company presidents and artists, and the migration effort.
   - company: SaaS Company, Subsidiary of a Listed Company
     position: Full-remote Full-stack Engineer, 3 days a week
     startDate: '2026-08-04'
@@ -28,6 +38,16 @@ work:
       - Cut document PDF generation from over 20 seconds to 2 to 3 seconds per document, about one tenth, and resolved concurrent generation that took over 60 seconds and exceeded the 30-second timeout, by moving font processing to container image build time.
       - Made passing all 26 backend test targets mandatory in the pre-deployment quality gate, reducing the risk of defects reaching production.
       - Strengthened the encryption of external service integrations and optimized cloud costs, both without stopping the service.
+  - company: Startup in the AI Agent Business for the Entertainment Industry
+    position: Full-remote Full-stack Engineer (Fan Club Service Development)
+    startDate: '2026-04-10'
+    endDate: '2026-11-30'
+    summary: TypeScript, Next.js, React, Cloudflare Workers, Cloudflare D1, Cloudflare R2, Payload CMS, Drizzle ORM, Terraform, Playwright, Vitest, Storybook, biome, GitHub Actions, gitleaks, Claude Code
+    highlights:
+      - Built the backend and CI/CD of the fan club service through AI-agent-centered development. In May and June 2026, merged about 700 changes into the main branch in about 70 working hours, about 10 per hour.
+      - On joining, held one-on-ones with each development, QA and design team member to understand their background, strengths, development preferences and available hours. Asked by the client to propose the team structure, discussed role sharing within each iteration and how to build the schedule, and worked toward a structure in which development proceeds without the lead being involved in every detail.
+      - Documented, as development rules, how to write CI workflows, a topic that had come up repeatedly in pull request reviews: the workaround for workflow-level paths filters that keep required checks from reporting and block merging, per-service naming conventions, and deploying every pull request to a review environment with a health check, so that the same findings do not recur each time a service is added. Added a preview-environment smoke test, a post-deploy health check and automatic rollback to the authentication service.
+      - Introduced gitleaks secret scanning to 10 repositories in the organization and, to 4 repositories, an npm setting that refuses package versions published only days ago, to reduce the risk of secret leaks and supply-chain attacks.
   - company: OSS Project npm-cli-gh-issue-preparator
     position: Personal TypeScript CLI Tool Development
     startDate: '2025-12-14'
