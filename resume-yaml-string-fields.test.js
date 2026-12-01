@@ -27,11 +27,17 @@ const findNonStringTextPaths = (node, nodePath, insideTextField) => {
     if (insideTextField) {
       return [nodePath];
     }
-    return Object.entries(node).flatMap(([key, child]) =>
-      findNonStringTextPaths(child, `${nodePath}.${key}`, TEXT_FIELDS.has(key)),
-    );
+    return Object.entries(node)
+      .filter(([key, child]) => !(key === "highlights" && child === null))
+      .flatMap(([key, child]) =>
+        findNonStringTextPaths(
+          child,
+          `${nodePath}.${key}`,
+          TEXT_FIELDS.has(key),
+        ),
+      );
   }
-  if (insideTextField && node !== null && typeof node !== "string") {
+  if (insideTextField && typeof node !== "string") {
     return [nodePath];
   }
   return [];
