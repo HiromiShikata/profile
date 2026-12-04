@@ -60,7 +60,8 @@
     "socket.io-parser": "^4.2.7",
     "tar": "^7.5.22",
     "underscore": "^1.13.8",
-    "undici": "^7.29.1"
+    "undici": "^7.29.1",
+    "ws": ">=8.23.0"
   },
   "dependencies": {
     "ansi-styles": "^7.0.0",
