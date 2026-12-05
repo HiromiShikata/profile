@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BRANCH="${PUBLISH_BRANCH:-main}"
+MAX_PUSH_ATTEMPTS=5
+
+git add generated
+if git diff --staged --quiet; then
+  echo "No changes to commit"
+  exit 0
+fi
+
+git commit -m "autogen: release [ci skip]"
+
+attempt=1
+while true; do
+  if git push origin "$BRANCH"; then
+    echo "Pushed generated files on attempt $attempt"
+    exit 0
+  fi
+  if [ "$attempt" -ge "$MAX_PUSH_ATTEMPTS" ]; then
+    echo "Error: push rejected $MAX_PUSH_ATTEMPTS times"
+    exit 1
+  fi
+  echo "Push rejected; replaying the generated commit on top of the new $BRANCH"
+  git fetch origin "$BRANCH"
+  if ! git rebase -X theirs "origin/$BRANCH"; then
+    git rebase --abort
+    echo "Error: could not replay the generated commit onto origin/$BRANCH"
+    exit 1
+  fi
+  attempt=$((attempt + 1))
+done

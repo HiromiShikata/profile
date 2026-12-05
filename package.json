@@ -11,11 +11,11 @@
     "format": "npm run format:json && npm run format:yml && npm run format:md && npm run format:js",
     "generate:pdf": "npm run generate:file --output_dir=${npm_config_output_dir} --file=${npm_config_file} --output_format=pdf",
     "generate:html": "npm run generate:file --output_dir=${npm_config_output_dir} --file=${npm_config_file} --output_format=html",
-    "generate:file": "mkdir -p generated && ./node_modules/resume-cli/build/main.js export -r generated/${npm_config_file}.yaml generated/HiromiShikata-FullStack-Engineer-and-Manager.${npm_config_file}.${npm_config_output_format} --format ${npm_config_output_format} --theme paperalt",
+    "generate:file": "mkdir -p generated && node resume-cli-utf8.js export -r generated/${npm_config_file}.yaml generated/HiromiShikata-FullStack-Engineer-and-Manager.${npm_config_file}.${npm_config_output_format} --format ${npm_config_output_format} --theme paperalt",
     "generate:resume": "npm run generate:pdf --output_dir=generated/resume --file=${npm_config_file} && npm run generate:html --output_dir=generated --file=${npm_config_file}",
     "generate:en": "deepmerge-yaml resume.base.yaml resume.en.yaml > generated/resume.full.en.yaml && npm run generate:resume --file=resume.full.en",
     "generate:ja": "deepmerge-yaml resume.base.yaml resume.ja.yaml > generated/resume.full.ja.yaml && npm run generate:resume --file=resume.full.ja",
-    "generate:short:file": "mkdir -p generated/resume && ./node_modules/resume-cli/build/main.js export -r ${npm_config_file}.yaml generated/resume/HiromiShikata.${npm_config_file}.${npm_config_output_format} --format ${npm_config_output_format} --theme paperalt",
+    "generate:short:file": "mkdir -p generated/resume && node resume-cli-utf8.js export -r ${npm_config_file}.yaml generated/resume/HiromiShikata.${npm_config_file}.${npm_config_output_format} --format ${npm_config_output_format} --theme paperalt",
     "generate:short:ja": "npm run generate:short:file --file=resume.short.ja --output_format=html && npm run generate:short:file --file=resume.short.ja --output_format=pdf",
     "test": "node --test"
   },
