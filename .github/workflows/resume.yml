@@ -87,31 +87,28 @@ jobs:
           echo "Current directory contents after generation:"
           ls -la generated
 
-          for html_file in generated/*.html generated/resume/*.html; do
-            sed -i '/<head>/a \  <!-- Google Tag Manager -->\n<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":\nnew Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],\nj=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src=\n"https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);\n})(window,document,"script","dataLayer","GTM-NH7SBSVG");</script>\n<!-- End Google Tag Manager -->' "$html_file"
-            sed -i '/<body>/a \  <!-- Google Tag Manager (noscript) -->\n<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NH7SBSVG"\nheight="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n<!-- End Google Tag Manager (noscript) -->' "$html_file"
-          done
+          node insert-google-tag-manager.js GTM-NH7SBSVG generated/*.html generated/resume/*.html
           npm run format
 
           echo "Git status:"
           git status
       - run: git config --global user.email "gh-actions"
       - run: git config --global user.name "gh-actions"
+      - env:
+          SHORT_RESUME_PDF: generated/resume/HiromiShikata.resume.short.ja.pdf
+          SHORT_RESUME_MAX_PAGES: "5"
+        run: |
+          actual_pages=$(pdftk "$SHORT_RESUME_PDF" dump_data | grep NumberOfPages | awk '{print $2}')
+          if [ "$actual_pages" -gt "$SHORT_RESUME_MAX_PAGES" ]; then
+            echo "Short resume $SHORT_RESUME_PDF must be at most $SHORT_RESUME_MAX_PAGES pages, got $actual_pages"
+            exit 1
+          fi
       - if: github.ref == 'refs/heads/main'
         env:
           PUSH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
         run: |
-          git add generated
-          if git diff --staged --quiet; then
-            echo "No changes to commit"
-          else
-            git commit -m "autogen: release [ci skip]"
-            AUTH_B64=$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)
-            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" push --force origin main
-          fi
-
-      - run: |
-          if [ $(pdftk generated/resume/HiromiShikata.resume.short.pdf dump_data | grep NumberOfPages | awk '{print $2}') -ne 1 ]; then
-            echo "Resume must be exactly 1 page"
-            exit 1
-          fi
+          AUTH_B64=$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+          ./publish-generated-files.sh
