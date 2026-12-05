@@ -108,3 +108,57 @@ test("prefers the regenerated file when the concurrent commit touched the same g
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("fails after the maximum number of rejected pushes without reporting success", () => {
+  const { root, remote, runner } = createScenario();
+  try {
+    const attemptsLog = path.join(root, "push-attempts.log");
+    const hookPath = path.join(remote, "hooks", "pre-receive");
+    fs.writeFileSync(
+      hookPath,
+      `#!/bin/sh\necho attempt >> "${attemptsLog}"\nexit 1\n`,
+    );
+    fs.chmodSync(hookPath, 0o755);
+    const remoteHeadBefore = git(remote, "rev-parse", "main");
+    fs.writeFileSync(path.join(runner, "generated", "a.html"), "new\n");
+
+    const result = runPublish(runner);
+
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /push rejected 5 times/);
+    assert.equal(
+      fs.readFileSync(attemptsLog, "utf8").trim().split("\n").length,
+      5,
+    );
+    assert.equal(git(remote, "rev-parse", "main"), remoteHeadBefore);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("aborts the replay and fails when the generated commit cannot be replayed onto the new main", () => {
+  const { root, remote, runner, other } = createScenario();
+  try {
+    fs.writeFileSync(path.join(runner, "generated", "a.html"), "regenerated\n");
+    git(other, "rm", "generated/a.html");
+    git(other, "commit", "-m", "concurrent deletion of the generated file");
+    git(other, "push", "origin", "main");
+    const concurrentSha = git(other, "rev-parse", "HEAD");
+
+    const result = runPublish(runner);
+
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /could not replay the generated commit/);
+    assert.equal(git(remote, "rev-parse", "main"), concurrentSha);
+    assert.equal(
+      fs.existsSync(path.join(runner, ".git", "rebase-merge")),
+      false,
+    );
+    assert.equal(
+      git(runner, "status", "--porcelain", "--untracked-files=no"),
+      "",
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

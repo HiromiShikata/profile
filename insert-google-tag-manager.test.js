@@ -83,3 +83,15 @@ test("keeps CRLF line endings of the surrounding page and still inserts once", (
     html.startsWith("<html>\r\n<head>\r\n  <!-- Google Tag Manager -->"),
   );
 });
+
+test("the command line exits with status 2 and a usage message without a container id and files", () => {
+  [[], [CONTAINER_ID]].forEach((argumentsWithoutFiles) => {
+    const result = spawnSync(
+      process.execPath,
+      [SCRIPT_PATH, ...argumentsWithoutFiles],
+      { encoding: "utf8" },
+    );
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Usage: node insert-google-tag-manager\.js/);
+  });
+});
