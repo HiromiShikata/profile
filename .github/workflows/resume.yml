@@ -94,15 +94,7 @@ jobs:
           git status
       - run: git config --global user.email "gh-actions"
       - run: git config --global user.name "gh-actions"
-      - env:
-          SHORT_RESUME_PDF: generated/resume/HiromiShikata.resume.short.ja.pdf
-          SHORT_RESUME_MAX_PAGES: "5"
-        run: |
-          actual_pages=$(pdftk "$SHORT_RESUME_PDF" dump_data | grep NumberOfPages | awk '{print $2}')
-          if [ "$actual_pages" -gt "$SHORT_RESUME_MAX_PAGES" ]; then
-            echo "Short resume $SHORT_RESUME_PDF must be at most $SHORT_RESUME_MAX_PAGES pages, got $actual_pages"
-            exit 1
-          fi
+      - run: ./check-pdf-page-limit.sh generated/resume/HiromiShikata.resume.short.ja.pdf 5
       - if: github.ref == 'refs/heads/main'
         env:
           PUSH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
