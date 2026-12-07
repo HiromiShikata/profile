@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const MINIMUM_PATCHED_WS_VERSION = "8.23.0";
-const MINIMUM_PATCHED_MINIMATCH_ELEVEN_VERSION = "11.0.8";
+const MINIMUM_PATCHED_MINIMATCH_ELEVEN_VERSION = "11.0.10";
 
 const parseVersion = (version) => version.split(".").map(Number);
 
@@ -64,7 +64,7 @@ test("every installed ws package entry in package-lock.json is patched against G
   }
 });
 
-test("every installed minimatch 11.x package entry in package-lock.json is patched against GHSA-c859-jr93-m5j4, GHSA-cf2h-pxjq-68xw and GHSA-hqmv-qgp3-jx75 (version >= 11.0.8)", () => {
+test("every installed minimatch 11.x package entry in package-lock.json is patched against GHSA-c859-jr93-m5j4, GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75 and GHSA-3924-r96c-gp9w (version >= 11.0.10)", () => {
   const installedMinimatchElevenEntries = findInstalledPackageEntries(
     readPackageLockJson(),
     "minimatch",
@@ -81,7 +81,7 @@ test("every installed minimatch 11.x package entry in package-lock.json is patch
         packageValue.version,
         MINIMUM_PATCHED_MINIMATCH_ELEVEN_VERSION,
       ),
-      `${packagePath} resolves to minimatch@${packageValue.version}, which is below the patched version ${MINIMUM_PATCHED_MINIMATCH_ELEVEN_VERSION} required by GHSA-c859-jr93-m5j4, GHSA-cf2h-pxjq-68xw and GHSA-hqmv-qgp3-jx75`,
+      `${packagePath} resolves to minimatch@${packageValue.version}, which is below the patched version ${MINIMUM_PATCHED_MINIMATCH_ELEVEN_VERSION} required by GHSA-c859-jr93-m5j4, GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75 and GHSA-3924-r96c-gp9w`,
     );
   }
 });
