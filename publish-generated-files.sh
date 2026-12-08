@@ -24,8 +24,6 @@ while true; do
   fi
   echo "Push rejected; replaying the generated commit on top of the new $BRANCH"
   git fetch origin "$BRANCH"
-  # --autostash keeps tracked files the generation step rewrote outside
-  # generated/ (not published) and restores them after the replay.
   if ! git rebase --autostash -X theirs "origin/$BRANCH"; then
     if [ -d "$(git rev-parse --git-path rebase-merge)" ] ||
       [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
