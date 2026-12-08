@@ -162,3 +162,67 @@ test("aborts the replay and fails when the generated commit cannot be replayed o
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+const leaveResumeWorkflowState = (runner) => {
+  fs.mkdirSync(path.join(runner, ".render-jpcv"), { recursive: true });
+  fs.writeFileSync(
+    path.join(runner, "source.txt"),
+    "rewritten by generation\n",
+  );
+  fs.writeFileSync(path.join(runner, ".render-jpcv", "photo.jpg"), "photo\n");
+};
+
+test("replays the generated commit when a tracked file outside generated is modified and an untracked file exists", () => {
+  const { root, remote, runner, other } = createScenario();
+  try {
+    fs.writeFileSync(path.join(runner, "generated", "a.html"), "new\n");
+    leaveResumeWorkflowState(runner);
+    fs.writeFileSync(path.join(other, "other.txt"), "concurrent\n");
+    git(other, "add", "other.txt");
+    git(other, "commit", "-m", "concurrent change");
+    git(other, "push", "origin", "main");
+    const concurrentSha = git(other, "rev-parse", "HEAD");
+
+    const result = runPublish(runner);
+
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(git(remote, "show", "main:other.txt"), "concurrent");
+    assert.equal(git(remote, "show", "main:generated/a.html"), "new");
+    assert.equal(git(remote, "show", "main:source.txt"), "v1");
+    git(remote, "merge-base", "--is-ancestor", concurrentSha, "main");
+    assert.equal(
+      fs.readFileSync(path.join(runner, "source.txt"), "utf8"),
+      "rewritten by generation\n",
+    );
+    assert.equal(
+      fs.existsSync(path.join(runner, ".render-jpcv", "photo.jpg")),
+      true,
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("reports its own error and exits 1 when the replay fails while local changes outside generated exist", () => {
+  const { root, remote, runner, other } = createScenario();
+  try {
+    fs.writeFileSync(path.join(runner, "generated", "a.html"), "regenerated\n");
+    leaveResumeWorkflowState(runner);
+    git(other, "rm", "generated/a.html");
+    git(other, "commit", "-m", "concurrent deletion of the generated file");
+    git(other, "push", "origin", "main");
+    const concurrentSha = git(other, "rev-parse", "HEAD");
+
+    const result = runPublish(runner);
+
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /could not replay the generated commit/);
+    assert.equal(git(remote, "rev-parse", "main"), concurrentSha);
+    assert.equal(
+      fs.readFileSync(path.join(runner, "source.txt"), "utf8"),
+      "rewritten by generation\n",
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

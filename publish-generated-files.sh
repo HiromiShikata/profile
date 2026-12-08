@@ -24,8 +24,11 @@ while true; do
   fi
   echo "Push rejected; replaying the generated commit on top of the new $BRANCH"
   git fetch origin "$BRANCH"
-  if ! git rebase -X theirs "origin/$BRANCH"; then
-    git rebase --abort
+  if ! git rebase --autostash -X theirs "origin/$BRANCH"; then
+    if [ -d "$(git rev-parse --git-path rebase-merge)" ] ||
+      [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
+      git rebase --abort
+    fi
     echo "Error: could not replay the generated commit onto origin/$BRANCH"
     exit 1
   fi
