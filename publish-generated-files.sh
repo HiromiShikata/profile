@@ -3,8 +3,6 @@ set -euo pipefail
 
 BRANCH="${PUBLISH_BRANCH:-main}"
 MAX_PUSH_ATTEMPTS=5
-# Command that regenerates the generated files from the inputs of the current
-# checkout. It must exit non-zero when its own verification fails.
 REGENERATE_COMMAND="${PUBLISH_GENERATE_COMMAND:-}"
 
 commit_generated() {
@@ -36,9 +34,6 @@ while true; do
     exit 1
   fi
   git fetch origin "$BRANCH"
-  # The generated commit is discarded: it was built from the inputs that the
-  # rejected push left behind, so it must not be replayed. Untracked files
-  # under generated/ are removed so that no stale output survives regeneration.
   git reset --hard "origin/$BRANCH"
   git clean -fdq -- generated
   if ! bash -c "$REGENERATE_COMMAND"; then

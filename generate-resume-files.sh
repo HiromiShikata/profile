@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Generates every resume artifact from the inputs of the current checkout and
-# verifies each PDF. Exits non-zero when any artifact is missing or invalid.
-# publish-generated-files.sh runs this again on a fresh checkout of the latest
-# main whenever a push is rejected, so generated files are never published
-# from older inputs.
 
 check_pdf_generation() {
   local pdf_file="$1"

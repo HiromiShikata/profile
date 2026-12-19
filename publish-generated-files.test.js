@@ -7,8 +7,6 @@ const { spawnSync } = require("node:child_process");
 
 const SCRIPT_PATH = path.join(__dirname, "publish-generated-files.sh");
 
-// Regeneration stub: derives generated/a.html from the current source.txt,
-// the way the real generation derives every generated file from the inputs.
 const REGENERATE_FROM_SOURCE = "cp source.txt generated/a.html";
 
 const git = (cwd, ...args) => {
