@@ -251,3 +251,29 @@ test("fails without reporting success when the generated commit itself is reject
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("fails without publishing when the second generated commit, made after regeneration, is rejected", () => {
+  const { root, remote, runner, other } = createScenario();
+  try {
+    const counter = path.join(root, "commit-count");
+    const hookPath = path.join(runner, ".git", "hooks", "pre-commit");
+    fs.writeFileSync(
+      hookPath,
+      `#!/bin/sh\nn=$(cat "${counter}" 2>/dev/null || echo 0)\nn=$((n + 1))\necho "$n" > "${counter}"\n[ "$n" -lt 2 ]\n`,
+    );
+    fs.chmodSync(hookPath, 0o755);
+    fs.writeFileSync(path.join(runner, "generated", "a.html"), "new\n");
+    fs.writeFileSync(path.join(other, "source.txt"), "v2\n");
+    git(other, "commit", "-am", "concurrent change");
+    git(other, "push", "origin", "main");
+    const concurrentSha = git(other, "rev-parse", "HEAD");
+
+    const result = runPublish(runner, REGENERATE_FROM_SOURCE);
+
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.doesNotMatch(result.stdout, /nothing to publish/);
+    assert.equal(git(remote, "rev-parse", "main"), concurrentSha);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
