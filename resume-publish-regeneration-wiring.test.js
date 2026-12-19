@@ -20,7 +20,8 @@ const findStep = (predicate, description) => {
 describe("resume.yml regeneration wiring for publish-generated-files.sh", () => {
   it("runs the generator script as the generate step", () => {
     const generateStep = findStep(
-      (step) => typeof step.run === "string" && step.run.trim() === GENERATE_COMMAND,
+      (step) =>
+        typeof step.run === "string" && step.run.trim() === GENERATE_COMMAND,
       `run: ${GENERATE_COMMAND}`,
     );
     assert.equal(generateStep.run.trim(), GENERATE_COMMAND);

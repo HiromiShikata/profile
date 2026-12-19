@@ -200,10 +200,7 @@ test("reports its own error and exits 1 without publishing when regeneration fai
     const result = runPublish(runner, "echo 'pdf check failed' >&2; exit 3");
 
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(
-      result.stdout,
-      /regeneration from origin\/main failed/,
-    );
+    assert.match(result.stdout, /regeneration from origin\/main failed/);
     assert.equal(git(remote, "rev-parse", "main"), concurrentSha);
     assert.equal(
       git(runner, "status", "--porcelain", "--untracked-files=no"),
