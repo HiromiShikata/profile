@@ -12,6 +12,8 @@ check_pdf_generation() {
   echo "Successfully generated and validated: $pdf_file"
 }
 
+npm install
+
 export RESUME_PUPPETEER_NO_SANDBOX=true
 export PUPPETEER_EXECUTABLE_PATH="/usr/bin/google-chrome"
 
