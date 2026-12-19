@@ -232,3 +232,22 @@ test("discards stale untracked generated files before regenerating", () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("fails without reporting success when the generated commit itself is rejected", () => {
+  const { root, remote, runner } = createScenario();
+  try {
+    const hookPath = path.join(runner, ".git", "hooks", "pre-commit");
+    fs.writeFileSync(hookPath, "#!/bin/sh\necho blocked >&2\nexit 1\n");
+    fs.chmodSync(hookPath, 0o755);
+    const remoteHeadBefore = git(remote, "rev-parse", "main");
+    fs.writeFileSync(path.join(runner, "generated", "a.html"), "new\n");
+
+    const result = runPublish(runner);
+
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.doesNotMatch(result.stdout, /No changes to commit/);
+    assert.equal(git(remote, "rev-parse", "main"), remoteHeadBefore);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
