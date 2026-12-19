@@ -7,6 +7,10 @@ const { spawnSync } = require("node:child_process");
 
 const SCRIPT_PATH = path.join(__dirname, "publish-generated-files.sh");
 
+// Regeneration stub: derives generated/a.html from the current source.txt,
+// the way the real generation derives every generated file from the inputs.
+const REGENERATE_FROM_SOURCE = "cp source.txt generated/a.html";
+
 const git = (cwd, ...args) => {
   const result = spawnSync("git", args, { cwd, encoding: "utf8" });
   assert.equal(
@@ -45,8 +49,18 @@ const createScenario = () => {
   return { root, remote, runner, other };
 };
 
-const runPublish = (runner) =>
-  spawnSync("bash", [SCRIPT_PATH], { cwd: runner, encoding: "utf8" });
+const runPublish = (runner, regenerateCommand) => {
+  const env = { ...process.env };
+  delete env.PUBLISH_GENERATE_COMMAND;
+  if (regenerateCommand !== undefined) {
+    env.PUBLISH_GENERATE_COMMAND = regenerateCommand;
+  }
+  return spawnSync("bash", [SCRIPT_PATH], {
+    cwd: runner,
+    encoding: "utf8",
+    env,
+  });
+};
 
 test("pushes the generated commit when main has not moved", () => {
   const { root, remote, runner } = createScenario();
@@ -72,7 +86,63 @@ test("does nothing when generation changed no file", () => {
   }
 });
 
-test("keeps a commit that landed on main during generation instead of erasing it", () => {
+test("regenerates from the latest main instead of publishing the stale generated output", () => {
+  const { root, remote, runner, other } = createScenario();
+  try {
+    fs.writeFileSync(path.join(runner, "generated", "a.html"), "new\n");
+    fs.writeFileSync(path.join(other, "source.txt"), "v2\n");
+    git(other, "commit", "-am", "concurrent change");
+    git(other, "push", "origin", "main");
+    const concurrentSha = git(other, "rev-parse", "HEAD");
+
+    const result = runPublish(runner, REGENERATE_FROM_SOURCE);
+
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(git(remote, "show", "main:source.txt"), "v2");
+    assert.equal(git(remote, "show", "main:generated/a.html"), "v2");
+    git(remote, "merge-base", "--is-ancestor", concurrentSha, "main");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("replaces a generated change that landed on main with the output regenerated from the latest inputs", () => {
+  const { root, remote, runner, other } = createScenario();
+  try {
+    fs.writeFileSync(path.join(runner, "generated", "a.html"), "regenerated\n");
+    fs.writeFileSync(path.join(other, "generated", "a.html"), "other\n");
+    git(other, "commit", "-am", "concurrent generated change");
+    git(other, "push", "origin", "main");
+
+    const result = runPublish(runner, REGENERATE_FROM_SOURCE);
+
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(git(remote, "show", "main:generated/a.html"), "v1");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("publishes nothing and exits 0 when regeneration from the latest main matches main", () => {
+  const { root, remote, runner, other } = createScenario();
+  try {
+    fs.writeFileSync(path.join(runner, "generated", "a.html"), "stale\n");
+    fs.writeFileSync(path.join(other, "source.txt"), "v2\n");
+    fs.writeFileSync(path.join(other, "generated", "a.html"), "v2\n");
+    git(other, "commit", "-am", "concurrent change with matching output");
+    git(other, "push", "origin", "main");
+    const concurrentSha = git(other, "rev-parse", "HEAD");
+
+    const result = runPublish(runner, REGENERATE_FROM_SOURCE);
+
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(git(remote, "rev-parse", "main"), concurrentSha);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("refuses to publish a replayed generated commit when no regeneration command is set", () => {
   const { root, remote, runner, other } = createScenario();
   try {
     fs.writeFileSync(path.join(runner, "generated", "a.html"), "new\n");
@@ -83,27 +153,9 @@ test("keeps a commit that landed on main during generation instead of erasing it
 
     const result = runPublish(runner);
 
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.equal(git(remote, "show", "main:source.txt"), "v2");
-    assert.equal(git(remote, "show", "main:generated/a.html"), "new");
-    git(remote, "merge-base", "--is-ancestor", concurrentSha, "main");
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test("prefers the regenerated file when the concurrent commit touched the same generated file", () => {
-  const { root, remote, runner, other } = createScenario();
-  try {
-    fs.writeFileSync(path.join(runner, "generated", "a.html"), "regenerated\n");
-    fs.writeFileSync(path.join(other, "generated", "a.html"), "other\n");
-    git(other, "commit", "-am", "concurrent generated change");
-    git(other, "push", "origin", "main");
-
-    const result = runPublish(runner);
-
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.equal(git(remote, "show", "main:generated/a.html"), "regenerated");
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /PUBLISH_GENERATE_COMMAND is not set/);
+    assert.equal(git(remote, "rev-parse", "main"), concurrentSha);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -122,7 +174,7 @@ test("fails after the maximum number of rejected pushes without reporting succes
     const remoteHeadBefore = git(remote, "rev-parse", "main");
     fs.writeFileSync(path.join(runner, "generated", "a.html"), "new\n");
 
-    const result = runPublish(runner);
+    const result = runPublish(runner, "printf 'new\\n' > generated/a.html");
 
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stdout, /push rejected 5 times/);
@@ -136,24 +188,23 @@ test("fails after the maximum number of rejected pushes without reporting succes
   }
 });
 
-test("aborts the replay and fails when the generated commit cannot be replayed onto the new main", () => {
+test("reports its own error and exits 1 without publishing when regeneration fails", () => {
   const { root, remote, runner, other } = createScenario();
   try {
-    fs.writeFileSync(path.join(runner, "generated", "a.html"), "regenerated\n");
-    git(other, "rm", "generated/a.html");
-    git(other, "commit", "-m", "concurrent deletion of the generated file");
+    fs.writeFileSync(path.join(runner, "generated", "a.html"), "new\n");
+    fs.writeFileSync(path.join(other, "source.txt"), "v2\n");
+    git(other, "commit", "-am", "concurrent change");
     git(other, "push", "origin", "main");
     const concurrentSha = git(other, "rev-parse", "HEAD");
 
-    const result = runPublish(runner);
+    const result = runPublish(runner, "echo 'pdf check failed' >&2; exit 3");
 
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stdout, /could not replay the generated commit/);
-    assert.equal(git(remote, "rev-parse", "main"), concurrentSha);
-    assert.equal(
-      fs.existsSync(path.join(runner, ".git", "rebase-merge")),
-      false,
+    assert.match(
+      result.stdout,
+      /regeneration from origin\/main failed/,
     );
+    assert.equal(git(remote, "rev-parse", "main"), concurrentSha);
     assert.equal(
       git(runner, "status", "--porcelain", "--untracked-files=no"),
       "",
@@ -163,64 +214,24 @@ test("aborts the replay and fails when the generated commit cannot be replayed o
   }
 });
 
-const leaveResumeWorkflowState = (runner) => {
-  fs.mkdirSync(path.join(runner, ".render-jpcv"), { recursive: true });
-  fs.writeFileSync(
-    path.join(runner, "source.txt"),
-    "rewritten by generation\n",
-  );
-  fs.writeFileSync(path.join(runner, ".render-jpcv", "photo.jpg"), "photo\n");
-};
-
-test("replays the generated commit when a tracked file outside generated is modified and an untracked file exists", () => {
+test("discards stale untracked generated files before regenerating", () => {
   const { root, remote, runner, other } = createScenario();
   try {
     fs.writeFileSync(path.join(runner, "generated", "a.html"), "new\n");
-    leaveResumeWorkflowState(runner);
+    fs.writeFileSync(path.join(runner, "generated", "stale.pdf"), "stale\n");
     fs.writeFileSync(path.join(other, "other.txt"), "concurrent\n");
     git(other, "add", "other.txt");
     git(other, "commit", "-m", "concurrent change");
     git(other, "push", "origin", "main");
-    const concurrentSha = git(other, "rev-parse", "HEAD");
 
-    const result = runPublish(runner);
+    const result = runPublish(runner, REGENERATE_FROM_SOURCE);
 
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.equal(git(remote, "show", "main:other.txt"), "concurrent");
-    assert.equal(git(remote, "show", "main:generated/a.html"), "new");
-    assert.equal(git(remote, "show", "main:source.txt"), "v1");
-    git(remote, "merge-base", "--is-ancestor", concurrentSha, "main");
+    assert.equal(git(remote, "show", "main:generated/a.html"), "v1");
     assert.equal(
-      fs.readFileSync(path.join(runner, "source.txt"), "utf8"),
-      "rewritten by generation\n",
-    );
-    assert.equal(
-      fs.existsSync(path.join(runner, ".render-jpcv", "photo.jpg")),
-      true,
-    );
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test("reports its own error and exits 1 when the replay fails while local changes outside generated exist", () => {
-  const { root, remote, runner, other } = createScenario();
-  try {
-    fs.writeFileSync(path.join(runner, "generated", "a.html"), "regenerated\n");
-    leaveResumeWorkflowState(runner);
-    git(other, "rm", "generated/a.html");
-    git(other, "commit", "-m", "concurrent deletion of the generated file");
-    git(other, "push", "origin", "main");
-    const concurrentSha = git(other, "rev-parse", "HEAD");
-
-    const result = runPublish(runner);
-
-    assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stdout, /could not replay the generated commit/);
-    assert.equal(git(remote, "rev-parse", "main"), concurrentSha);
-    assert.equal(
-      fs.readFileSync(path.join(runner, "source.txt"), "utf8"),
-      "rewritten by generation\n",
+      git(remote, "ls-tree", "--name-only", "main", "generated/stale.pdf"),
+      "",
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
