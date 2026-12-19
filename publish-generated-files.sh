@@ -5,18 +5,16 @@ BRANCH="${PUBLISH_BRANCH:-main}"
 MAX_PUSH_ATTEMPTS=5
 REGENERATE_COMMAND="${PUBLISH_GENERATE_COMMAND:-}"
 
-commit_generated() {
-  git add generated
-  if git diff --staged --quiet; then
-    return 1
-  fi
-  git commit -m "autogen: release [ci skip]"
+has_staged_changes() {
+  ! git diff --staged --quiet
 }
 
-if ! commit_generated; then
+git add generated
+if ! has_staged_changes; then
   echo "No changes to commit"
   exit 0
 fi
+git commit -m "autogen: release [ci skip]"
 
 attempt=1
 while true; do
@@ -40,9 +38,11 @@ while true; do
     echo "Error: regeneration from origin/$BRANCH failed; nothing was published"
     exit 1
   fi
-  if ! commit_generated; then
+  git add generated
+  if ! has_staged_changes; then
     echo "Regenerated files match origin/$BRANCH; nothing to publish"
     exit 0
   fi
+  git commit -m "autogen: release [ci skip]"
   attempt=$((attempt + 1))
 done
