@@ -3,7 +3,6 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-// The old scheduling host is assembled at runtime so this file never names it.
 const OLD_SERVICE_NAME = "appoint" + "let";
 const OLD_HOST_PATTERN = new RegExp(
   "[a-z0-9.-]*" + OLD_SERVICE_NAME + "\\.[a-z]+",
