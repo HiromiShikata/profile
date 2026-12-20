@@ -30,4 +30,4 @@
 
 ## Meeting
 
-- [Meeting](https://hiromi.appointlet.com/s/60-umino/hiromi)
+- [Meeting](https://calendar.app.google/kyuVrUq3Kqu7JhfMA)
