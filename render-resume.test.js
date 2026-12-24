@@ -5,26 +5,26 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
-const WRAPPER_PATH = path.join(__dirname, "resume-cli-utf8.js");
+const RENDER_PATH = path.join(__dirname, "render-resume.js");
 const READ_STREAM_CHUNK_BYTES = 65536;
+const LEADING_TEXT = "前提と";
 const SPLIT_CHARACTER = "せ";
-const SPLIT_CHARACTER_BYTES = Buffer.byteLength(SPLIT_CHARACTER);
+const TRAILING_TEXT = "ずとも";
 
 const buildResumeYamlWithCharacterAcrossChunkBoundary = () => {
   const prefix = 'basics:\n  name: Boundary Test\n  summary: "';
-  const leadingText = "前提と";
   const paddingBytes =
     READ_STREAM_CHUNK_BYTES -
     Buffer.byteLength(prefix) -
-    Buffer.byteLength(leadingText) -
+    Buffer.byteLength(LEADING_TEXT) -
     1;
-  return `${prefix}${"a".repeat(paddingBytes)}${leadingText}${SPLIT_CHARACTER}ずとも"\n`;
+  return `${prefix}${"a".repeat(paddingBytes)}${LEADING_TEXT}${SPLIT_CHARACTER}${TRAILING_TEXT}"\n`;
 };
 
-test("the yaml fixture places a multibyte character across the 64 KiB read boundary", () => {
+test("the fixture places a multibyte character across the 64 KiB read boundary", () => {
   const yaml = Buffer.from(buildResumeYamlWithCharacterAcrossChunkBoundary());
   const characterOffset = yaml.indexOf(SPLIT_CHARACTER);
-  const characterEnd = characterOffset + SPLIT_CHARACTER_BYTES;
+  const characterEnd = characterOffset + Buffer.byteLength(SPLIT_CHARACTER);
   assert.ok(
     characterOffset < READ_STREAM_CHUNK_BYTES &&
       characterEnd > READ_STREAM_CHUNK_BYTES,
@@ -32,8 +32,10 @@ test("the yaml fixture places a multibyte character across the 64 KiB read bound
   );
 });
 
-test("resume-cli export through the wrapper keeps a multibyte character that straddles the 64 KiB read boundary", () => {
-  const workDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "resume-utf8-"));
+test("render-resume renders HTML with a multibyte character that straddles the 64 KiB read boundary", () => {
+  const workDirectory = fs.mkdtempSync(
+    path.join(os.tmpdir(), "render-resume-"),
+  );
   try {
     const resumePath = path.join(workDirectory, "boundary.yaml");
     const htmlPath = path.join(workDirectory, "boundary.html");
@@ -42,11 +44,10 @@ test("resume-cli export through the wrapper keeps a multibyte character that str
       buildResumeYamlWithCharacterAcrossChunkBoundary(),
     );
 
-    const exportResult = spawnSync(
+    const result = spawnSync(
       process.execPath,
       [
-        WRAPPER_PATH,
-        "export",
+        RENDER_PATH,
         "-r",
         resumePath,
         htmlPath,
@@ -55,18 +56,36 @@ test("resume-cli export through the wrapper keeps a multibyte character that str
         "--theme",
         "paperalt",
       ],
-      { cwd: workDirectory, encoding: "utf8", timeout: 60000 },
+      { encoding: "utf8" },
     );
 
-    assert.equal(
-      exportResult.status,
-      0,
-      `export failed\nstdout:\n${exportResult.stdout}\nstderr:\n${exportResult.stderr}`,
-    );
+    assert.equal(result.status, 0, result.stderr);
     const html = fs.readFileSync(htmlPath, "utf8");
-    assert.ok(html.includes(`前提と${SPLIT_CHARACTER}ずとも`));
-    assert.ok(!html.includes("�"));
+    assert.ok(
+      html.includes(`${LEADING_TEXT}${SPLIT_CHARACTER}${TRAILING_TEXT}`),
+      "the multibyte text must reach the HTML unchanged",
+    );
   } finally {
     fs.rmSync(workDirectory, { recursive: true, force: true });
   }
+});
+
+test("render-resume rejects an output path whose extension does not match --format", () => {
+  const result = spawnSync(
+    process.execPath,
+    [
+      RENDER_PATH,
+      "-r",
+      "resume.ja.yaml",
+      "out.pdf",
+      "--format",
+      "html",
+      "--theme",
+      "paperalt",
+    ],
+    { encoding: "utf8" },
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /must end with \.html/);
 });

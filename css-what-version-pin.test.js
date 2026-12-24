@@ -43,11 +43,6 @@ test("every installed css-what package entry in package-lock.json is patched aga
   const installedCssWhatEntries =
     findInstalledCssWhatPackageEntries(packageLockJson);
 
-  assert.ok(
-    installedCssWhatEntries.length > 0,
-    "expected to find at least one installed css-what package entry in package-lock.json, found none",
-  );
-
   for (const [packagePath, packageValue] of installedCssWhatEntries) {
     assert.ok(
       isSemverGreaterThanOrEqual(

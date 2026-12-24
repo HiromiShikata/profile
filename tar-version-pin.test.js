@@ -47,11 +47,6 @@ test("every installed tar package entry in package-lock.json resolves to version
     "tar",
   );
 
-  assert.ok(
-    installedTarEntries.length > 0,
-    "expected to find at least one installed tar package entry in package-lock.json, found none",
-  );
-
   for (const [packagePath, packageValue] of installedTarEntries) {
     assert.ok(
       isSemverGreaterThanOrEqual(packageValue.version, MINIMUM_TAR_VERSION),

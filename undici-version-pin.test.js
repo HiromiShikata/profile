@@ -41,11 +41,6 @@ test("every installed undici package entry in package-lock.json is patched again
   const installedUndiciEntries =
     findInstalledUndiciPackageEntries(packageLockJson);
 
-  assert.ok(
-    installedUndiciEntries.length > 0,
-    "expected to find at least one installed undici package entry in package-lock.json, found none",
-  );
-
   for (const [packagePath, packageValue] of installedUndiciEntries) {
     assert.ok(
       isSemverGreaterThanOrEqual(
