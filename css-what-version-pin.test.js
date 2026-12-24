@@ -43,8 +43,6 @@ test("every installed css-what package entry in package-lock.json is patched aga
   const installedCssWhatEntries =
     findInstalledCssWhatPackageEntries(packageLockJson);
 
-  /* Zero entries is valid: css-what is not in package-lock.json, so no installed instance can be below the floor checked below. */
-
   for (const [packagePath, packageValue] of installedCssWhatEntries) {
     assert.ok(
       isSemverGreaterThanOrEqual(

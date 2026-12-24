@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 "use strict";
 
-/* Renders a JSON Resume YAML file to HTML or PDF with a JSON Resume theme. Usage:   node render-resume.js -r <resume.yaml> <output.html|output.pdf> --format <html|pdf> --theme <theme> The theme is the short name of a jsonresume-theme-* package (for example `paperalt`). The output file's extension must match --format. Set RESUME_PUPPETEER_NO_SANDBOX=1 to launch Chrome with --no-sandbox (CI, containers). */
-
 const fs = require("node:fs");
 const path = require("node:path");
 const yaml = require("yaml-js");
@@ -49,7 +47,6 @@ const parseArguments = (argv) => {
   };
 };
 
-/* Entries of projects[] get their text under both `summary` and the deprecated `description`, so a theme that reads either field renders it. */
 const withProjectSummaries = (resume) => {
   if (!resume || !Array.isArray(resume.projects)) return resume;
   return {

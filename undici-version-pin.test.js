@@ -41,8 +41,6 @@ test("every installed undici package entry in package-lock.json is patched again
   const installedUndiciEntries =
     findInstalledUndiciPackageEntries(packageLockJson);
 
-  /* Zero entries is valid: undici is not in package-lock.json, so no installed instance can be below the floor checked below. */
-
   for (const [packagePath, packageValue] of installedUndiciEntries) {
     assert.ok(
       isSemverGreaterThanOrEqual(

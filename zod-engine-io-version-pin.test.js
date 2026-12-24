@@ -69,8 +69,6 @@ test("every installed engine.io package entry in package-lock.json resolves to v
     "engine.io",
   );
 
-  /* Zero entries is valid: engine.io is not in package-lock.json, so no installed instance can be below the floor checked below. */
-
   for (const [packagePath, packageValue] of installedEngineIoEntries) {
     assert.ok(
       isSemverGreaterThanOrEqual(

@@ -94,8 +94,6 @@ test("every installed follow-redirects package entry in package-lock.json resolv
     "follow-redirects",
   );
 
-  /* Zero entries is valid: follow-redirects is not in package-lock.json, so no installed instance can be below the floor checked below. */
-
   for (const [packagePath, packageValue] of installedFollowRedirectsEntries) {
     assert.ok(
       isSemverGreaterThanOrEqual(packageValue.version, "1.16.2"),
@@ -112,8 +110,6 @@ test("every installed markdown-it package entry in package-lock.json resolves to
     packageLockJson,
     "markdown-it",
   );
-
-  /* Zero entries is valid: markdown-it is not in package-lock.json, so no installed instance can be below the floor checked below. */
 
   for (const [packagePath, packageValue] of installedMarkdownItEntries) {
     assert.ok(

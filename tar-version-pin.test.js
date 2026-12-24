@@ -47,8 +47,6 @@ test("every installed tar package entry in package-lock.json resolves to version
     "tar",
   );
 
-  /* Zero entries is valid: tar is not in package-lock.json, so no installed instance can be below the floor checked below. */
-
   for (const [packagePath, packageValue] of installedTarEntries) {
     assert.ok(
       isSemverGreaterThanOrEqual(packageValue.version, MINIMUM_TAR_VERSION),
