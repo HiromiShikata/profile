@@ -29,9 +29,6 @@ const DEEPMERGE_BIN = path.join(
 );
 const RENDER_RESUME_SCRIPT = path.join(__dirname, "render-resume.js");
 
-// Mirrors the package.json generator entry points: generate:en and
-// generate:ja deep-merge resume.base.yaml with a language overlay before
-// rendering, and generate:short:ja renders resume.short.ja.yaml directly.
 const GENERATOR_CASES = [
   {
     name: "generate:en",
