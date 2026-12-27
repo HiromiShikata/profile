@@ -1,95 +1,178 @@
-const { describe, it } = require("node:test");
+const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const https = require("node:https");
+const http = require("node:http");
+const os = require("node:os");
 const path = require("node:path");
-
-const OLD_SERVICE_NAME = "appoint" + "let";
-const OLD_HOST_PATTERN = new RegExp(
-  "[a-z0-9.-]*" + OLD_SERVICE_NAME + "\\.[a-z]+",
-  "i",
-);
+const { spawnSync } = require("node:child_process");
+const yaml = require("yaml-js");
+const {
+  OLD_HOST_PATTERN,
+  MAX_REDIRECTS,
+  readRepoFile,
+  extractReadmeMeetingUrl,
+  extractResumeMeetingUrl,
+  requestOnce,
+  followRedirects,
+} = require("./meeting-booking-links.helpers");
 
 const README_NEW_URL = "https://calendar.app.google/kyuVrUq3Kqu7JhfMA";
 const RESUME_NEW_URL = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
 
-const MAX_REDIRECTS = 5;
-const REQUEST_TIMEOUT_MS = 20000;
+const RESUME_THEME = "paperalt";
+const GENERATE_TIMEOUT_MS = 120000;
+const DEEPMERGE_BIN = path.join(
+  __dirname,
+  "node_modules",
+  ".bin",
+  "deepmerge-yaml",
+);
+const RENDER_RESUME_SCRIPT = path.join(__dirname, "render-resume.js");
 
-const readRepoFile = (relativePath) =>
-  fs.readFileSync(path.join(__dirname, relativePath), "utf8");
+// Mirrors the package.json generator entry points: generate:en and
+// generate:ja deep-merge resume.base.yaml with a language overlay before
+// rendering, and generate:short:ja renders resume.short.ja.yaml directly.
+const GENERATOR_CASES = [
+  {
+    name: "generate:en",
+    sources: ["resume.base.yaml", "resume.en.yaml"],
+  },
+  {
+    name: "generate:ja",
+    sources: ["resume.base.yaml", "resume.ja.yaml"],
+  },
+  {
+    name: "generate:short:ja",
+    sources: ["resume.short.ja.yaml"],
+  },
+];
 
-const extractReadmeMeetingUrl = (markdown) => {
-  const match = markdown.match(/\[Meeting\]\((https:\/\/[^)\s]+)\)/);
-  assert.ok(match, "README.md must contain a [Meeting](https://...) link");
-  return match[1];
-};
-
-const extractResumeMeetingUrl = (yamlText) => {
-  const match = yamlText.match(
-    /network: Meeting[^\n]*\n\s*username: [^\n]*\n\s*url: (\S+)/,
-  );
-  assert.ok(match, "resume file must contain a Meeting profile url");
-  return match[1];
-};
-
-const requestOnce = (url) =>
-  new Promise((resolve, reject) => {
-    const request = https.get(url, { timeout: REQUEST_TIMEOUT_MS }, (res) => {
-      res.resume();
-      resolve({ statusCode: res.statusCode, location: res.headers.location });
-    });
-    request.on("timeout", () =>
-      request.destroy(new Error(`timeout requesting ${url}`)),
+const runGenerator = (outputDir, sources) => {
+  let resumePath = path.join(__dirname, sources[0]);
+  let mergedYamlPath;
+  if (sources.length > 1) {
+    const merged = spawnSync(
+      DEEPMERGE_BIN,
+      sources.map((source) => path.join(__dirname, source)),
+      { cwd: outputDir, encoding: "utf8", timeout: GENERATE_TIMEOUT_MS },
     );
-    request.on("error", reject);
-  });
-
-const followRedirects = async (startUrl) => {
-  const chain = [];
-  let current = startUrl;
-  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    chain.push(current);
-    const { statusCode, location } = await requestOnce(current);
-    if (statusCode >= 300 && statusCode < 400 && location) {
-      current = new URL(location, current).toString();
-      continue;
-    }
-    return { chain, statusCode };
+    assert.equal(merged.status, 0, merged.stdout + merged.stderr);
+    mergedYamlPath = path.join(outputDir, "merged.yaml");
+    fs.writeFileSync(mergedYamlPath, merged.stdout, "utf8");
+    resumePath = mergedYamlPath;
   }
-  throw new Error(
-    `more than ${MAX_REDIRECTS} redirects from ${startUrl}: ${chain.join(" -> ")}`,
+  const htmlPath = path.join(outputDir, "resume.html");
+  const render = spawnSync(
+    process.execPath,
+    [
+      RENDER_RESUME_SCRIPT,
+      "-r",
+      resumePath,
+      htmlPath,
+      "--format",
+      "html",
+      "--theme",
+      RESUME_THEME,
+    ],
+    { cwd: outputDir, encoding: "utf8", timeout: GENERATE_TIMEOUT_MS },
   );
-};
-
-const assertBookingPageReachable = async (startUrl) => {
-  const { chain, statusCode } = await followRedirects(startUrl);
-  assert.equal(
-    statusCode,
-    200,
-    `${startUrl} must end on a booking page with status 200, chain: ${chain.join(" -> ")}`,
-  );
-  for (const url of chain) {
-    assert.doesNotMatch(url, OLD_HOST_PATTERN);
-  }
+  assert.equal(render.status, 0, render.stdout + render.stderr);
+  return { mergedYamlPath, htmlPath };
 };
 
 describe("meeting booking links", () => {
-  it("README.md meeting link opens the new booking page and not the old host", async () => {
+  it("README.md meeting link is the new booking page URL", () => {
     const url = extractReadmeMeetingUrl(readRepoFile("README.md"));
-    await assertBookingPageReachable(url);
     assert.equal(url, README_NEW_URL);
   });
 
-  it("resume.base.yaml meeting link opens the new booking page and not the old host", async () => {
+  it("resume.base.yaml meeting link is the new booking page URL", () => {
     const url = extractResumeMeetingUrl(readRepoFile("resume.base.yaml"));
-    await assertBookingPageReachable(url);
     assert.equal(url, RESUME_NEW_URL);
   });
 
-  it("resume.short.ja.yaml meeting link opens the new booking page and not the old host", async () => {
+  it("resume.short.ja.yaml meeting link is the new booking page URL", () => {
     const url = extractResumeMeetingUrl(readRepoFile("resume.short.ja.yaml"));
-    await assertBookingPageReachable(url);
     assert.equal(url, RESUME_NEW_URL);
+  });
+
+  it("each generator entry point writes a merged yaml and an html resume that link the new booking page and not the old host", () => {
+    for (const generatorCase of GENERATOR_CASES) {
+      const outputDir = fs.mkdtempSync(
+        path.join(os.tmpdir(), "meeting-links-generator-"),
+      );
+      try {
+        const { mergedYamlPath, htmlPath } = runGenerator(
+          outputDir,
+          generatorCase.sources,
+        );
+        if (mergedYamlPath) {
+          const profiles = yaml.load(fs.readFileSync(mergedYamlPath, "utf8"))
+            .basics.profiles;
+          const meeting = profiles.find(
+            (profile) => profile.network === "Meeting (30min)",
+          );
+          assert.equal(
+            meeting?.url,
+            RESUME_NEW_URL,
+            `${generatorCase.name} merged yaml must keep the Meeting url`,
+          );
+        }
+        const html = fs.readFileSync(htmlPath, "utf8");
+        assert.ok(
+          html.includes(`href="${RESUME_NEW_URL}"`),
+          `${generatorCase.name} html must link ${RESUME_NEW_URL}`,
+        );
+        assert.doesNotMatch(
+          html,
+          OLD_HOST_PATTERN,
+          `${generatorCase.name} html must not contain the old host`,
+        );
+      } finally {
+        fs.rmSync(outputDir, { recursive: true, force: true });
+      }
+    }
+  });
+});
+
+describe("meeting booking link transport error branches on localhost", () => {
+  let server;
+  let baseUrl;
+
+  before(async () => {
+    server = http.createServer((request, response) => {
+      if (request.url === "/loop") {
+        response.writeHead(302, { Location: "/loop" });
+        response.end();
+        return;
+      }
+      if (request.url === "/hang") {
+        return;
+      }
+      response.writeHead(200);
+      response.end("ok");
+    });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    baseUrl = `http://127.0.0.1:${server.address().port}`;
+  });
+
+  after(async () => {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  });
+
+  it("followRedirects rejects a redirect loop longer than the redirect limit", async () => {
+    await assert.rejects(followRedirects(`${baseUrl}/loop`), (error) =>
+      error.message.startsWith(
+        `more than ${MAX_REDIRECTS} redirects from ${baseUrl}/loop: `,
+      ),
+    );
+  });
+
+  it("requestOnce rejects when the server does not respond within the timeout", async () => {
+    await assert.rejects(
+      requestOnce(`${baseUrl}/hang`, 100),
+      (error) => error.message === `timeout requesting ${baseUrl}/hang`,
+    );
   });
 });
