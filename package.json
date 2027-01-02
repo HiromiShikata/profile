@@ -66,13 +66,13 @@
     "undici": "8.14.1",
     "ws": "8.23.4",
     "yamljs": {
-      "glob": "15.0.10"
+      "glob": "15.0.15"
     }
   },
   "dependencies": {
     "ansi-styles": "^7.0.0",
     "formidable": "^3.5.4",
-    "glob": "15.0.10",
+    "glob": "15.0.15",
     "marked": "18.4.4",
     "p-limit": "^7.3.3"
   }
